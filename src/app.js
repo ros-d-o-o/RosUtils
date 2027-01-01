@@ -121,18 +121,18 @@ function createApp({ skipConfigInit = false, sessionDir = null, onActivity = nul
       secret: cfg.sessionSecret || 'ros-utils-session-secret-2026',
       resave: false,
       saveUninitialized: false,
+      proxy: true,
       store,
       cookie: {
         httpOnly: true,
         sameSite: 'lax',
-        secure: false
+        secure: 'auto'
       }
     })
   );
 
-  if (typeof sessionMiddleware?.enforceSessionIdleTimeout === 'function') {
-    app.use(sessionMiddleware.enforceSessionIdleTimeout());
-  }
+  app.use(sessionMiddleware.enforceIdleTimeout);
+  app.use(securityMiddleware.createOriginCsrfMiddleware());
 
   app.use((req, res, next) => {
     const effCfg = getEffectiveRosUtilsConfig();
@@ -183,8 +183,8 @@ function createApp({ skipConfigInit = false, sessionDir = null, onActivity = nul
     next();
   });
 
-  // Setup dostopen tudi pred prijavo (za prvo nastavitev baze, skrbnika in API ključa)
-  app.use('/setup', setupRoutes);
+  // Setup zaščiten: prosto dostopen pred prvo nastavitvijo, po nastavitvi samo za administratorje (XXL) ali ROS_SETUP_TOKEN
+  app.use('/setup', securityMiddleware.createSetupGuardMiddleware(), setupRoutes);
 
   // Skupne poti za prijavo (localAdmins + admin bootstrap + OSEBJE), odjavo in Keep-Alive
   app.use(
@@ -289,9 +289,9 @@ function createApp({ skipConfigInit = false, sessionDir = null, onActivity = nul
     })
   );
 
-  // Glavni delovni moduli
-  app.use('/nastavitve', nastavitveRoutes);
-  app.use('/', workspaceRoutes);
+  // Glavni delovni moduli (servisno/administratorsko orodje — zahtevane pravice skrbnika/XXL)
+  app.use('/nastavitve', requireRosUtilsAdmin, nastavitveRoutes);
+  app.use('/', requireRosUtilsAdmin, workspaceRoutes);
 
   app.use((req, res) => {
     res.status(404).render('errors/404', { title: 'Stran ne obstaja', url: req.originalUrl });

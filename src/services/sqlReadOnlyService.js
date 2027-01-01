@@ -445,10 +445,10 @@ function validateSelectOnlySql(rawSql) {
     }
   }
 
-  if (/\b(DBMS_|UTL_)[A-Z0-9_]+/i.test(upper)) {
+  if (/\b(DBMS_|UTL_|XP_CMDSHELL|SP_OA|SP_CONFIGURE)[A-Z0-9_]*|\b(CTXSYS|MDSYS|OPENROWSET|OPENDATASOURCE|OPENQUERY|HTTPURITYPE|XMLTYPE)\b|\bSYS\./i.test(upper)) {
     return {
       ok: false,
-      error: 'Varnostna blokada: Klic sistemskih paketov `DBMS_*` / `UTL_*` ni dovoljen.'
+      error: 'Varnostna blokada: Klic sistemskih paketov ali zunanjih poizvedb (DBMS_*, UTL_*, OPENROWSET, HTTPURITYPE, XMLTYPE ...) ni dovoljen.'
     };
   }
   if (/\bFOR\s+UPDATE\b/i.test(upper)) {
