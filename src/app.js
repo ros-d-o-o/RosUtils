@@ -275,7 +275,7 @@ function createApp({ skipConfigInit = false, sessionDir = null, onActivity = nul
         await kronologijaService.logKronologija({
           osebaId: user?.osebaId || user?.id || 0,
           opis: `RosUtils AI [${inputType}] ${toolSummary ? '(' + toolSummary + ') ' : ''}${String(prompt || '').slice(0, 140)}`,
-          level: 1
+          force: true
         }).catch(() => {});
       },
       enableDecisionRouter: true,

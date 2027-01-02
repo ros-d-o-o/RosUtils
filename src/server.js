@@ -12,7 +12,7 @@ if (!process.env.NLS_LANG) {
 }
 
 const { initRosUtilsConfig, APP_ROOT } = require('./config/bootConfig');
-const { localConfig, dbManager, readinessService } = require('@ros/core');
+const { localConfig, dbManager, readinessService, kronologijaService } = require('@ros/core');
 const rosAiAssistant = require('@ros/ai-assistant');
 const { createApp } = require('./app');
 
@@ -37,6 +37,7 @@ function applyPortableOracleFallback() {
 async function start() {
   readinessService.beginBoot('RosUtils');
   initRosUtilsConfig();
+  kronologijaService.installProcessExceptionHooks('RosUtils');
   applyPortableOracleFallback();
   const cfg = localConfig.loadConfig(true);
 

@@ -1,6 +1,6 @@
 'use strict';
 
-const { dbManager, queryRunner, seqService } = require('@ros/core');
+const { dbManager, queryRunner, seqService, kronologijaService } = require('@ros/core');
 const { getRoleAliases, normalizeAlias } = require('./multiDbService');
 
 const TABLE_NAME = 'ROSUTIL_SQL';
@@ -166,6 +166,11 @@ async function saveQuery({
       },
       { db: targetDb, skipAudit: true }
     );
+    await kronologijaService.logKronologija({
+      osebaId: Number(osebaId || 0),
+      opis: `ROSUTIL_SQL UPDATE ID=${Number(id)} NAZIV="${cleanNaziv.slice(0, 60)}" DB=${normalizeAlias(dbAlias, 'GASTRO')}`,
+      force: true
+    }).catch(() => {});
     return { id: Number(id), updated: true, targetDb };
   }
 
@@ -193,6 +198,12 @@ async function saveQuery({
     { db: targetDb, skipAudit: true }
   );
 
+  await kronologijaService.logKronologija({
+    osebaId: Number(osebaId || 0),
+    opis: `ROSUTIL_SQL INSERT ID=${nextId} NAZIV="${cleanNaziv.slice(0, 60)}" DB=${normalizeAlias(dbAlias, 'GASTRO')}`,
+    force: true
+  }).catch(() => {});
+
   return { id: nextId, updated: false, targetDb };
 }
 
@@ -214,6 +225,11 @@ async function deleteSavedQuery({ id, osebaId = 0, isAdmin = false }) {
       { db: targetDb, skipAudit: true }
     );
   }
+  await kronologijaService.logKronologija({
+    osebaId: Number(osebaId || 0),
+    opis: `ROSUTIL_SQL DELETE ID=${numId} (${targetDb})`,
+    force: true
+  }).catch(() => {});
   return { ok: true, targetDb };
 }
 

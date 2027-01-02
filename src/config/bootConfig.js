@@ -38,6 +38,8 @@ function initRosUtilsConfig() {
     iniSeq: 'SEQ_NAROCILAINI_ID',
     kronologijaTable: 'KRONOLOGIJA',
     kronologijaSeq: 'KRONOLOG_AI',
+    kronologijaDb: dataDb,
+    kronologijaProjektId: 99,
     defaultProjektId: 99,
     defaultObratId: 1,
     enforcePasswordPolicy: false,
